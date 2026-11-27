@@ -266,11 +266,12 @@ function pintarHoja(calc, col, row, dpi) {
   cx.fillRect(0, 0, anchoPx, altoPx);
 
   // Mapeo de la porción de imagen correspondiente a esta hoja
-  const img = estado.img;
-  const sx = calc.sx0 + (xCm / calc.totalW) * calc.visW;
-  const sy = calc.sy0 + (yCm / calc.totalH) * calc.visH;
-  const sw = (dwCm / calc.totalW) * calc.visW;
-  const sh = (dhCm / calc.totalH) * calc.visH;
+  // Conversión cm → píxeles a 300 DPI (evita mezclar cm con px de la imagen original)
+  const dpiUsed = dpi || 300;
+  const sx = col * calc.uW * dpiUsed / 2.54;          // desplazamiento en px
+  const sy = row * calc.uH * dpiUsed / 2.54;          // desplazamiento en px
+  const sw = calc.uW * dpiUsed / 2.54;                // ancho de la hoja en px
+  const sh = calc.uH * dpiUsed / 2.54;                // alto de la hoja en px
 
   cx.imageSmoothingEnabled = true;
   cx.imageSmoothingQuality = 'high';
