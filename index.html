@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Sublimación-print: imprime tus imágenes en el tamaño exacto en centímetros (posters, tazas y más) repartidas automáticamente en hojas Carta, A4, Legal, Oficio o a tu medida.">
+  <meta name="theme-color" content="#5b21b6">
+  <title>Sublimación-print — imprime a la medida en cm</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖨️</text></svg>">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <header class="cabecera">
+    <div class="logo">🖨️</div>
+    <div>
+      <h1>Sublimación-print</h1>
+      <p class="lema">Imprime tus imágenes en el tamaño exacto en centímetros, repartidas solas en hojas Carta · A4 · Legal · Oficio · a tu medida</p>
+    </div>
+  </header>
+
+  <nav class="pestanas" role="tablist" aria-label="Tipo de impresión">
+    <button class="pestana activa" id="tab-poster" data-pestana="poster" role="tab" aria-selected="true">📐 Poster / Imagen a medida</button>
+    <button class="pestana" id="tab-taza" data-pestana="taza" role="tab" aria-selected="false">☕ Taza (ancho × largo)</button>
+  </nav>
+
+  <main>
+
+    <!-- ============ 1. IMAGEN ============ -->
+    <section class="panel">
+      <h2><span class="paso">1</span> Carga tu imagen</h2>
+      <div class="zona-arrastre" id="zonaArrastre" tabindex="0" role="button" aria-label="Seleccionar imagen">
+        <span class="emoji">🖼️</span>
+        <span><strong>Arrastra tu imagen aquí</strong> o toca para elegirla</span>
+        <span class="ayuda">JPG · PNG · WEBP — la imagen nunca sale de tu equipo</span>
+      </div>
+      <input type="file" id="archivo" accept="image/*" hidden>
+      <div class="info-imagen" id="infoImagen" hidden>
+        <img id="miniatura" alt="Miniatura de la imagen cargada">
+        <div>
+          <div class="nombre-archivo" id="nombreArchivo"></div>
+          <div class="datos-imagen" id="datosImagen"></div>
+          <button class="enlace" id="btnCambiarImagen">Cambiar imagen</button>
+        </div>
+      </div>
+      <div class="aviso" id="avisoResolucion" hidden></div>
+    </section>
+
+    <!-- ============ 2a. MEDIDAS POSTER ============ -->
+    <section class="panel contenido-pestana" id="pestana-poster">
+      <h2><span class="paso">2</span> Medidas finales en centímetros</h2>
+      <div class="fila">
+        <label class="campo">Ancho (cm)
+          <input type="number" id="medAncho" value="60" min="1" max="500" step="0.1" inputmode="decimal">
+        </label>
+        <label class="campo">Alto (cm)
+          <input type="number" id="medAlto" value="45" min="1" max="500" step="0.1" inputmode="decimal">
+        </label>
+      </div>
+      <div class="presets" aria-label="Tamaños rápidos">
+        <span class="etiqueta-presets">Rápidos:</span>
+        <button class="preset" data-w="60" data-h="45">60 × 45</button>
+        <button class="preset" data-w="50" data-h="70">50 × 70</button>
+        <button class="preset" data-w="100" data-h="70">100 × 70</button>
+        <button class="preset" data-w="29.7" data-h="42">A3 (29,7 × 42)</button>
+        <button class="preset" data-w="20" data-h="25">20 × 25</button>
+      </div>
+    </section>
+
+    <!-- ============ 2b. MEDIDAS TAZA ============ -->
+    <section class="panel contenido-pestana" id="pestana-taza" hidden>
+      <h2><span class="paso">2</span> Medidas de la taza (ancho × largo)</h2>
+      <div class="fila">
+        <label class="campo">Ancho (cm)
+          <input type="number" id="tazAncho" value="23" min="1" max="500" step="0.1" inputmode="decimal">
+        </label>
+        <label class="campo">Largo (cm)
+          <input type="number" id="tazAlto" value="8" min="1" max="500" step="0.1" inputmode="decimal">
+        </label>
+      </div>
+      <div class="presets" aria-label="Tamaños rápidos de taza">
+        <span class="etiqueta-presets">Tazas comunes:</span>
+        <button class="preset" data-w="23" data-h="8">11 oz — 23 × 8</button>
+        <button class="preset" data-w="25.5" data-h="10">15 oz — 25,5 × 10</button>
+        <button class="preset" data-w="21" data-h="8">8 oz — 21 × 8</button>
+        <button class="preset" data-w="17" data-h="7">6 oz — 17 × 7</button>
+        <button class="preset" data-w="10" data-h="10">Cuadrada — 10 × 10</button>
+      </div>
+      <p class="nota">Si tu diseño ya está hecho con esas medidas, usa <strong>“Exacto”</strong> en el tipo de ajuste.</p>
+    </section>
+
+    <!-- ============ 3. AJUSTE DE LA IMAGEN ============ -->
+    <section class="panel">
+      <h2><span class="paso">3</span> Adaptación de la imagen</h2>
+      <label class="campo">Tipo de ajuste
+        <select id="ajuste">
+          <option value="proporcion" selected>Proporción original — no se pierde ni un borde (recomendado)</option>
+          <option value="exacto">Exacto — ocupa el área tal cual (estira si las proporciones difieren)</option>
+          <option value="cubrir">Llenar área — recorta lo que sobra de los bordes</option>
+        </select>
+      </label>
+      <p class="nota" id="notaAjuste">Con “Proporción original” la imagen se adapta sola dentro de las medidas que pediste y conserva sus bordes y márgenes completos.</p>
+    </section>
+
+    <!-- ============ 4. PAPEL ============ -->
+    <section class="panel">
+      <h2><span class="paso">4</span> Papel e impresión</h2>
+      <label class="campo">Tamaño de papel
+        <select id="papel">
+          <option value="carta" selected>Carta — 21,59 × 27,94 cm</option>
+          <option value="a4">A4 — 21 × 29,7 cm</option>
+          <option value="oficio">Oficio — 21,59 × 33,02 cm</option>
+          <option value="legal">Legal — 21,59 × 35,56 cm</option>
+          <option value="a3">A3 — 29,7 × 42 cm</option>
+          <option value="personalizado">Personalizado…</option>
+        </select>
+      </label>
+      <div class="fila" id="papelCustom" hidden>
+        <label class="campo">Ancho del papel (cm)
+          <input type="number" id="papelAncho" value="21.59" min="5" max="200" step="0.1" inputmode="decimal">
+        </label>
+        <label class="campo">Alto del papel (cm)
+          <input type="number" id="papelAlto" value="27.94" min="5" max="200" step="0.1" inputmode="decimal">
+        </label>
+      </div>
+      <div class="fila">
+        <label class="campo">Orientación
+          <select id="orientacion">
+            <option value="auto" selected>Automática (la que menos hojas use)</option>
+            <option value="retrato">Vertical (retrato)</option>
+            <option value="apaisado">Horizontal (apaisado)</option>
+          </select>
+        </label>
+        <label class="campo">Margen de corte (cm)
+          <input type="number" id="margen" value="0.5" min="0" max="3" step="0.1" inputmode="decimal">
+        </label>
+      </div>
+      <div class="fila">
+        <label class="campo">Calidad
+          <select id="dpi">
+            <option value="300" selected>Alta — 300 DPI (sublimación)</option>
+            <option value="150">Normal — 150 DPI (borrador)</option>
+          </select>
+        </label>
+        <label class="casilla">
+          <input type="checkbox" id="marcas" checked>
+          Marcas de corte en las esquinas
+        </label>
+      </div>
+    </section>
+
+    <!-- ============ 5. RESULTADO ============ -->
+    <section class="panel panel-resultado">
+      <h2><span class="paso">5</span> Vista previa y salida</h2>
+
+      <div class="resumen" id="resumen" role="status">Carga una imagen para ver cuántas hojas necesitas.</div>
+
+      <div class="cuadricula" id="cuadricula" aria-label="Vista previa de las hojas"></div>
+
+      <div class="acciones">
+        <button class="principal" id="btnPdf" disabled>⬇️ Descargar PDF a la medida</button>
+        <button class="secundario" id="btnImprimir" disabled>🖨️ Imprimir</button>
+      </div>
+      <p class="nota">En la ventana de impresión elige <strong>“Tamaño real / 100%”</strong> (nunca “ajustar a la página”) para que las medidas en centímetros sean exactas.</p>
+    </section>
+
+  </main>
+
+  <footer class="pie">
+    <p><strong>Sublimación-print</strong> — imágenes al tamaño exacto en cm, repartidas automáticamente en las hojas que tengas.</p>
+    <p>Todo se procesa en tu navegador: tus imágenes no se suben a ningún servidor.</p>
+  </footer>
+
+  <div class="cargando" id="cargando" hidden>
+    <div class="caja-cargando">Generando… <span id="progresoCargando"></span></div>
+  </div>
+
+  <script src="lib/jspdf.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
