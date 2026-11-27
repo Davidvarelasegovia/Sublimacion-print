@@ -399,9 +399,12 @@ function dibujarVista() {
    ========================================================= */
 async function generarPDF(calc, dpi, progreso) {
   const { jsPDF } = window.jspdf;
+  // OJO: calc.pagW/pagH están en CENTÍMETROS; jsPDF trabaja en mm → ×10
+  const pagWmm = Math.round(calc.pagW * 10 * 100) / 100; // cm → mm
+  const pagHmm = Math.round(calc.pagH * 10 * 100) / 100; // cm → mm
   const doc = new jsPDF({
     unit: 'mm',
-    format: [calc.pagW, calc.pagH],
+    format: [pagWmm, pagHmm],
     orientation: 'p',
     compress: true
   });
@@ -410,7 +413,7 @@ async function generarPDF(calc, dpi, progreso) {
   let hechas = 0;
   for (let row = 0; row < calc.rows; row++) {
     for (let col = 0; col < calc.cols; col++) {
-      if (!primera) doc.addPage([calc.pagW, calc.pagH], 'p');
+      if (!primera) doc.addPage([pagWmm, pagHmm], 'p');
       primera = false;
 
       const cv = pintarHoja(calc, col, row, dpi);
@@ -488,14 +491,16 @@ async function prepararImpresion(calc, progreso) {
   const area = $('areaImpresion');
   area.innerHTML = '';
 
-  // Tamaño de papel exacto para el diálogo de impresión
+  // Tamaño de papel exacto para el diálogo de impresión (cm → mm)
+  const pagWmm = Math.round(calc.pagW * 10 * 100) / 100; // cm → mm
+  const pagHmm = Math.round(calc.pagH * 10 * 100) / 100; // cm → mm
   let estilo = $('estiloImpresion');
   if (!estilo) {
     estilo = document.createElement('style');
     estilo.id = 'estiloImpresion';
     document.head.appendChild(estilo);
   }
-  estilo.textContent = '@page { size: ' + calc.pagW + 'mm ' + calc.pagH + 'mm; margin: 0; }';
+  estilo.textContent = '@page { size: ' + pagWmm + 'mm ' + pagHmm + 'mm; margin: 0; }';
 
   let hechas = 0;
   for (let row = 0; row < calc.rows; row++) {
@@ -510,8 +515,8 @@ async function prepararImpresion(calc, progreso) {
 
       const pag = document.createElement('div');
       pag.className = 'pagina';
-      pag.style.width = calc.pagW + 'mm';
-      pag.style.height = calc.pagH + 'mm';
+      pag.style.width = pagWmm + 'mm';
+      pag.style.height = pagHmm + 'mm';
 
       const im = document.createElement('img');
       im.alt = '';

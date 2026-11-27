@@ -324,6 +324,7 @@ select { appearance: auto; }
 
 /* ---------- Impresión (sin ventanas emergentes) ---------- */
 #areaImpresion { display: none; }
+#areaImpresion .pagina { position: relative; }
 @page { margin: 0; }
 @media print {
   body > *:not(#areaImpresion) { display: none !important; }
