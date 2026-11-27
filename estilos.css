@@ -322,6 +322,28 @@ select { appearance: auto; }
   box-shadow: 0 10px 40px rgba(0,0,0,.25);
 }
 
+/* ---------- Impresión (sin ventanas emergentes) ---------- */
+#areaImpresion { display: none; }
+@page { margin: 0; }
+@media print {
+  body > *:not(#areaImpresion) { display: none !important; }
+  #areaImpresion { display: block !important; }
+  #areaImpresion .pagina {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    margin: 0;
+    padding: 0;
+    page-break-after: always;
+    break-after: page;
+  }
+  #areaImpresion .pagina:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  #areaImpresion img { display: block; border: 0; }
+}
+
 /* ---------- Móvil ---------- */
 @media (max-width: 560px) {
   .cabecera { padding: 18px 14px 12px; }

@@ -478,26 +478,81 @@ $('btnPdf').addEventListener('click', async () => {
   }
 });
 
+/* ---------------------------------------------------------
+   Impresión directa: se pintan las páginas en un contenedor
+   oculto con el tamaño exacto del papel (@page) y se abre el
+   diálogo de impresión de la MISMA página. No usa ventanas
+   emergentes, así que el navegador nunca lo bloquea.
+   --------------------------------------------------------- */
+async function prepararImpresion(calc, progreso) {
+  const area = $('areaImpresion');
+  area.innerHTML = '';
+
+  // Tamaño de papel exacto para el diálogo de impresión
+  let estilo = $('estiloImpresion');
+  if (!estilo) {
+    estilo = document.createElement('style');
+    estilo.id = 'estiloImpresion';
+    document.head.appendChild(estilo);
+  }
+  estilo.textContent = '@page { size: ' + calc.pagW + 'mm ' + calc.pagH + 'mm; margin: 0; }';
+
+  let hechas = 0;
+  for (let row = 0; row < calc.rows; row++) {
+    for (let col = 0; col < calc.cols; col++) {
+      const cv = pintarHoja(calc, col, row, calc.dpi);
+      const datos = cv.toDataURL('image/jpeg', 0.92);
+
+      const xCm = col * calc.uW;
+      const yCm = row * calc.uH;
+      const dwCm = Math.min(calc.uW, calc.totalW - xCm);
+      const dhCm = Math.min(calc.uH, calc.totalH - yCm);
+
+      const pag = document.createElement('div');
+      pag.className = 'pagina';
+      pag.style.width = calc.pagW + 'mm';
+      pag.style.height = calc.pagH + 'mm';
+
+      const im = document.createElement('img');
+      im.alt = '';
+      im.src = datos;
+      im.style.position = 'absolute';
+      im.style.left = (calc.margenCm * 10 + xCm * 10) + 'mm';
+      im.style.top = (calc.margenCm * 10 + yCm * 10) + 'mm';
+      im.style.width = (dwCm * 10) + 'mm';
+      im.style.height = (dhCm * 10) + 'mm';
+
+      pag.appendChild(im);
+      area.appendChild(pag);
+
+      hechas++;
+      if (progreso) progreso(hechas, calc.hojas);
+      await new Promise(r => setTimeout(r, 0));   // deja pintar la interfaz
+    }
+  }
+
+  // Espera a que todas las imágenes estén listas antes de imprimir
+  const imgs = Array.from(area.querySelectorAll('img'));
+  await Promise.all(imgs.map(im => im.complete
+    ? Promise.resolve()
+    : new Promise(res => { im.onload = res; im.onerror = res; })));
+}
+
 $('btnImprimir').addEventListener('click', async () => {
   const calc = estado.calc;
   if (!calc) return;
   try {
-    mostrarCargando('Preparando para imprimir…');
-    const doc = await generarPDF(calc, calc.dpi, (n, total) => {
+    mostrarCargando('Preparando impresión…');
+    await prepararImpresion(calc, (n, total) => {
       $('progresoCargando').textContent = 'Preparando (' + n + '/' + total + ')…';
     });
-    const blob = doc.output('blob');
-    const url = URL.createObjectURL(blob);
-    const win = window.open(url, '_blank');
-    if (!win) {
-      alert('Tu navegador bloqueó la ventana. Usa el botón “Descargar PDF” y ábrelo para imprimir.');
-      URL.revokeObjectURL(url);
-    }
+    ocultarCargando();
+    window.print();                       // diálogo de impresión directo
+    setTimeout(() => { $('areaImpresion').innerHTML = ''; }, 800);
   } catch (e) {
     console.error(e);
-    alert('No se pudo preparar la impresión: ' + e.message);
-  } finally {
     ocultarCargando();
+    alert('No se pudo preparar la impresión: ' + e.message);
   }
 });
 
